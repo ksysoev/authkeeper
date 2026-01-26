@@ -84,7 +84,7 @@ func AddCommand(arg *args) *cobra.Command {
 // TokenCommand creates a new cobra.Command to issue an access token.
 // It returns a pointer to a cobra.Command which can be executed to issue a token.
 func TokenCommand(arg *args) *cobra.Command {
-	var clientName string
+	var clientName, scopes string
 
 	cmd := &cobra.Command{
 		Use:   "token [client-name]",
@@ -97,11 +97,12 @@ func TokenCommand(arg *args) *cobra.Command {
 				clientName = args[0]
 			}
 
-			return cli.IssueToken(cmd.Context(), clientName)
+			return cli.IssueToken(cmd.Context(), clientName, scopes)
 		},
 	}
 
 	cmd.Flags().StringVarP(&clientName, "client", "c", "", "Client name")
+	cmd.Flags().StringVarP(&scopes, "scopes", "s", "", "Scopes to override default (space-separated)")
 
 	return cmd
 }

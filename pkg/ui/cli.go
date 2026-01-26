@@ -13,7 +13,7 @@ type CoreService interface {
 	ListClients(ctx context.Context) ([]string, error)
 	GetAllClients(ctx context.Context) ([]core.Client, error)
 	DeleteClient(ctx context.Context, name string) error
-	IssueToken(ctx context.Context, clientName string) (*core.Token, error)
+	IssueToken(ctx context.Context, clientName string, overrideScopes []string) (*core.Token, error)
 	IsRepositoryInitialized() bool
 	CheckPassword(ctx context.Context, password string) error
 }

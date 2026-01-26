@@ -319,24 +319,27 @@ func TestService_DeleteClient(t *testing.T) {
 
 func TestService_IssueToken(t *testing.T) {
 	tests := []struct {
-		name        string
-		clientName  string
-		setupMock   func(*MockRepository, *MockProvider)
-		expected    *Token
-		expectedErr string
+		name           string
+		clientName     string
+		overrideScopes []string
+		setupMock      func(*MockRepository, *MockProvider)
+		expected       *Token
+		expectedErr    string
 	}{
 		{
-			name:       "successful token issue",
-			clientName: "test-client",
+			name:           "successful token issue with default scopes",
+			clientName:     "test-client",
+			overrideScopes: nil,
 			setupMock: func(repo *MockRepository, prov *MockProvider) {
 				client := &Client{
 					Name:         "test-client",
 					ClientID:     "client-id",
 					ClientSecret: "client-secret",
 					TokenURL:     "https://example.com/token",
+					Scopes:       []string{"read", "write"},
 				}
 				repo.EXPECT().Get(mock.Anything, "test-client").Return(client, nil)
-				prov.EXPECT().GetToken(mock.Anything, *client).Return(&Token{
+				prov.EXPECT().GetToken(mock.Anything, *client, mock.Anything).Return(&Token{
 					AccessToken: "access-token",
 					TokenType:   "Bearer",
 					ExpiresIn:   3600,
@@ -350,8 +353,37 @@ func TestService_IssueToken(t *testing.T) {
 			expectedErr: "",
 		},
 		{
-			name:       "client not found",
-			clientName: "nonexistent",
+			name:           "successful token issue with override scopes",
+			clientName:     "test-client",
+			overrideScopes: []string{"admin"},
+			setupMock: func(repo *MockRepository, prov *MockProvider) {
+				client := &Client{
+					Name:         "test-client",
+					ClientID:     "client-id",
+					ClientSecret: "client-secret",
+					TokenURL:     "https://example.com/token",
+					Scopes:       []string{"read", "write"},
+				}
+				repo.EXPECT().Get(mock.Anything, "test-client").Return(client, nil)
+				prov.EXPECT().GetToken(mock.Anything, *client, []string{"admin"}).Return(&Token{
+					AccessToken: "access-token",
+					TokenType:   "Bearer",
+					ExpiresIn:   3600,
+					Scope:       "admin",
+				}, nil)
+			},
+			expected: &Token{
+				AccessToken: "access-token",
+				TokenType:   "Bearer",
+				ExpiresIn:   3600,
+				Scope:       "admin",
+			},
+			expectedErr: "",
+		},
+		{
+			name:           "client not found",
+			clientName:     "nonexistent",
+			overrideScopes: nil,
 			setupMock: func(repo *MockRepository, prov *MockProvider) {
 				repo.EXPECT().Get(mock.Anything, "nonexistent").Return(nil, errors.New("not found"))
 			},
@@ -359,8 +391,9 @@ func TestService_IssueToken(t *testing.T) {
 			expectedErr: "failed to get client",
 		},
 		{
-			name:       "provider error",
-			clientName: "test-client",
+			name:           "provider error",
+			clientName:     "test-client",
+			overrideScopes: nil,
 			setupMock: func(repo *MockRepository, prov *MockProvider) {
 				client := &Client{
 					Name:         "test-client",
@@ -369,7 +402,7 @@ func TestService_IssueToken(t *testing.T) {
 					TokenURL:     "https://example.com/token",
 				}
 				repo.EXPECT().Get(mock.Anything, "test-client").Return(client, nil)
-				prov.EXPECT().GetToken(mock.Anything, *client).Return(nil, errors.New("token error"))
+				prov.EXPECT().GetToken(mock.Anything, *client, mock.Anything).Return(nil, errors.New("token error"))
 			},
 			expected:    nil,
 			expectedErr: "failed to get token",
@@ -383,7 +416,7 @@ func TestService_IssueToken(t *testing.T) {
 			tt.setupMock(repo, prov)
 
 			svc := NewService(repo, prov)
-			token, err := svc.IssueToken(context.Background(), tt.clientName)
+			token, err := svc.IssueToken(context.Background(), tt.clientName, tt.overrideScopes)
 
 			if tt.expectedErr != "" {
 				assert.Error(t, err)

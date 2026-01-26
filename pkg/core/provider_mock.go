@@ -23,9 +23,9 @@ func (_m *MockProvider) EXPECT() *MockProvider_Expecter {
 	return &MockProvider_Expecter{mock: &_m.Mock}
 }
 
-// GetToken provides a mock function with given fields: ctx, client
-func (_m *MockProvider) GetToken(ctx context.Context, client Client) (*Token, error) {
-	ret := _m.Called(ctx, client)
+// GetToken provides a mock function with given fields: ctx, client, overrideScopes
+func (_m *MockProvider) GetToken(ctx context.Context, client Client, overrideScopes []string) (*Token, error) {
+	ret := _m.Called(ctx, client, overrideScopes)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetToken")
@@ -33,19 +33,19 @@ func (_m *MockProvider) GetToken(ctx context.Context, client Client) (*Token, er
 
 	var r0 *Token
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, Client) (*Token, error)); ok {
-		return rf(ctx, client)
+	if rf, ok := ret.Get(0).(func(context.Context, Client, []string) (*Token, error)); ok {
+		return rf(ctx, client, overrideScopes)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, Client) *Token); ok {
-		r0 = rf(ctx, client)
+	if rf, ok := ret.Get(0).(func(context.Context, Client, []string) *Token); ok {
+		r0 = rf(ctx, client, overrideScopes)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*Token)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, Client) error); ok {
-		r1 = rf(ctx, client)
+	if rf, ok := ret.Get(1).(func(context.Context, Client, []string) error); ok {
+		r1 = rf(ctx, client, overrideScopes)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -61,13 +61,14 @@ type MockProvider_GetToken_Call struct {
 // GetToken is a helper method to define mock.On call
 //   - ctx context.Context
 //   - client Client
-func (_e *MockProvider_Expecter) GetToken(ctx interface{}, client interface{}) *MockProvider_GetToken_Call {
-	return &MockProvider_GetToken_Call{Call: _e.mock.On("GetToken", ctx, client)}
+//   - overrideScopes []string
+func (_e *MockProvider_Expecter) GetToken(ctx interface{}, client interface{}, overrideScopes interface{}) *MockProvider_GetToken_Call {
+	return &MockProvider_GetToken_Call{Call: _e.mock.On("GetToken", ctx, client, overrideScopes)}
 }
 
-func (_c *MockProvider_GetToken_Call) Run(run func(ctx context.Context, client Client)) *MockProvider_GetToken_Call {
+func (_c *MockProvider_GetToken_Call) Run(run func(ctx context.Context, client Client, overrideScopes []string)) *MockProvider_GetToken_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].(Client))
+		run(args[0].(context.Context), args[1].(Client), args[2].([]string))
 	})
 	return _c
 }
@@ -77,7 +78,7 @@ func (_c *MockProvider_GetToken_Call) Return(_a0 *Token, _a1 error) *MockProvide
 	return _c
 }
 
-func (_c *MockProvider_GetToken_Call) RunAndReturn(run func(context.Context, Client) (*Token, error)) *MockProvider_GetToken_Call {
+func (_c *MockProvider_GetToken_Call) RunAndReturn(run func(context.Context, Client, []string) (*Token, error)) *MockProvider_GetToken_Call {
 	_c.Call.Return(run)
 	return _c
 }

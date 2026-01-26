@@ -30,5 +30,6 @@ type Repository interface {
 // Interface is defined on consumer side (core) following hexagonal architecture
 type Provider interface {
 	// GetToken obtains an access token using client credentials
-	GetToken(ctx context.Context, client Client) (*Token, error)
+	// overrideScopes allows overriding the client's default scopes for this token request
+	GetToken(ctx context.Context, client Client, overrideScopes []string) (*Token, error)
 }
