@@ -25,6 +25,7 @@ func TestOAuthProvider_GetToken(t *testing.T) {
 	tests := []struct {
 		name           string
 		client         core.Client
+		overrideScopes []string
 		serverResponse func(w http.ResponseWriter, r *http.Request)
 		expectedToken  *core.Token
 		expectedErr    string
@@ -92,6 +93,37 @@ func TestOAuthProvider_GetToken(t *testing.T) {
 				TokenType:   "Bearer",
 				ExpiresIn:   3600,
 				Scope:       "",
+			},
+			expectedErr: "",
+		},
+		{
+			name: "successful token request with override scopes",
+			client: core.Client{
+				Name:         "test-client",
+				ClientID:     "test-client-id",
+				ClientSecret: "test-client-secret",
+				Scopes:       []string{"read", "write"},
+			},
+			overrideScopes: []string{"admin"},
+			serverResponse: func(w http.ResponseWriter, r *http.Request) {
+				err := r.ParseForm()
+				require.NoError(t, err)
+				assert.Equal(t, "admin", r.FormValue("scope"))
+
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"access_token": "test-access-token",
+					"token_type":   "Bearer",
+					"expires_in":   3600,
+					"scope":        "admin",
+				})
+			},
+			expectedToken: &core.Token{
+				AccessToken: "test-access-token",
+				TokenType:   "Bearer",
+				ExpiresIn:   3600,
+				Scope:       "admin",
 			},
 			expectedErr: "",
 		},
@@ -170,7 +202,7 @@ func TestOAuthProvider_GetToken(t *testing.T) {
 			client.TokenURL = server.URL
 
 			provider := NewOAuthProvider()
-			token, err := provider.GetToken(context.Background(), client)
+			token, err := provider.GetToken(context.Background(), client, tt.overrideScopes)
 
 			if tt.expectedErr != "" {
 				assert.Error(t, err)
@@ -202,7 +234,7 @@ func TestOAuthProvider_GetToken_ContextCancellation(t *testing.T) {
 	}
 
 	provider := NewOAuthProvider()
-	token, err := provider.GetToken(ctx, client)
+	token, err := provider.GetToken(ctx, client, nil)
 
 	assert.Error(t, err)
 	assert.Nil(t, token)
@@ -218,7 +250,7 @@ func TestOAuthProvider_GetToken_InvalidURL(t *testing.T) {
 	}
 
 	provider := NewOAuthProvider()
-	token, err := provider.GetToken(context.Background(), client)
+	token, err := provider.GetToken(context.Background(), client, nil)
 
 	assert.Error(t, err)
 	assert.Nil(t, token)
@@ -234,7 +266,7 @@ func TestOAuthProvider_GetToken_NetworkError(t *testing.T) {
 	}
 
 	provider := NewOAuthProvider()
-	token, err := provider.GetToken(context.Background(), client)
+	token, err := provider.GetToken(context.Background(), client, nil)
 
 	assert.Error(t, err)
 	assert.Nil(t, token)

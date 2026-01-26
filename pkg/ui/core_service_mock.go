@@ -327,9 +327,9 @@ func (_c *MockCoreService_IsRepositoryInitialized_Call) RunAndReturn(run func() 
 	return _c
 }
 
-// IssueToken provides a mock function with given fields: ctx, clientName
-func (_m *MockCoreService) IssueToken(ctx context.Context, clientName string) (*core.Token, error) {
-	ret := _m.Called(ctx, clientName)
+// IssueToken provides a mock function with given fields: ctx, clientName, overrideScopes
+func (_m *MockCoreService) IssueToken(ctx context.Context, clientName string, overrideScopes []string) (*core.Token, error) {
+	ret := _m.Called(ctx, clientName, overrideScopes)
 
 	if len(ret) == 0 {
 		panic("no return value specified for IssueToken")
@@ -337,19 +337,19 @@ func (_m *MockCoreService) IssueToken(ctx context.Context, clientName string) (*
 
 	var r0 *core.Token
 	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, string) (*core.Token, error)); ok {
-		return rf(ctx, clientName)
+	if rf, ok := ret.Get(0).(func(context.Context, string, []string) (*core.Token, error)); ok {
+		return rf(ctx, clientName, overrideScopes)
 	}
-	if rf, ok := ret.Get(0).(func(context.Context, string) *core.Token); ok {
-		r0 = rf(ctx, clientName)
+	if rf, ok := ret.Get(0).(func(context.Context, string, []string) *core.Token); ok {
+		r0 = rf(ctx, clientName, overrideScopes)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*core.Token)
 		}
 	}
 
-	if rf, ok := ret.Get(1).(func(context.Context, string) error); ok {
-		r1 = rf(ctx, clientName)
+	if rf, ok := ret.Get(1).(func(context.Context, string, []string) error); ok {
+		r1 = rf(ctx, clientName, overrideScopes)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -365,13 +365,14 @@ type MockCoreService_IssueToken_Call struct {
 // IssueToken is a helper method to define mock.On call
 //   - ctx context.Context
 //   - clientName string
-func (_e *MockCoreService_Expecter) IssueToken(ctx interface{}, clientName interface{}) *MockCoreService_IssueToken_Call {
-	return &MockCoreService_IssueToken_Call{Call: _e.mock.On("IssueToken", ctx, clientName)}
+//   - overrideScopes []string
+func (_e *MockCoreService_Expecter) IssueToken(ctx interface{}, clientName interface{}, overrideScopes interface{}) *MockCoreService_IssueToken_Call {
+	return &MockCoreService_IssueToken_Call{Call: _e.mock.On("IssueToken", ctx, clientName, overrideScopes)}
 }
 
-func (_c *MockCoreService_IssueToken_Call) Run(run func(ctx context.Context, clientName string)) *MockCoreService_IssueToken_Call {
+func (_c *MockCoreService_IssueToken_Call) Run(run func(ctx context.Context, clientName string, overrideScopes []string)) *MockCoreService_IssueToken_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].(string))
+		run(args[0].(context.Context), args[1].(string), args[2].([]string))
 	})
 	return _c
 }
@@ -381,7 +382,7 @@ func (_c *MockCoreService_IssueToken_Call) Return(_a0 *core.Token, _a1 error) *M
 	return _c
 }
 
-func (_c *MockCoreService_IssueToken_Call) RunAndReturn(run func(context.Context, string) (*core.Token, error)) *MockCoreService_IssueToken_Call {
+func (_c *MockCoreService_IssueToken_Call) RunAndReturn(run func(context.Context, string, []string) (*core.Token, error)) *MockCoreService_IssueToken_Call {
 	_c.Call.Return(run)
 	return _c
 }

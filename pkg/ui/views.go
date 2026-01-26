@@ -106,7 +106,7 @@ func (c *CLI) AddClient(ctx context.Context, name, clientID, clientSecret, token
 }
 
 // IssueToken handles the token issuance flow
-func (c *CLI) IssueToken(ctx context.Context, clientName string) error {
+func (c *CLI) IssueToken(ctx context.Context, clientName, scopesStr string) error {
 	// Check if repository is initialized
 	if !c.service.IsRepositoryInitialized() {
 		printWarning("Vault not found")
@@ -167,7 +167,12 @@ func (c *CLI) IssueToken(ctx context.Context, clientName string) error {
 	fmt.Println()
 	printProgress("Fetching access token")
 
-	token, err := c.service.IssueToken(ctx, selectedClient)
+	var overrideScopes []string
+	if scopesStr != "" {
+		overrideScopes = strings.Fields(scopesStr)
+	}
+
+	token, err := c.service.IssueToken(ctx, selectedClient, overrideScopes)
 	if err != nil {
 		printError(err.Error())
 		return err

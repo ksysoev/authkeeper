@@ -58,13 +58,13 @@ func (s *Service) DeleteClient(ctx context.Context, name string) error {
 }
 
 // IssueToken obtains an access token for the specified client
-func (s *Service) IssueToken(ctx context.Context, clientName string) (*Token, error) {
+func (s *Service) IssueToken(ctx context.Context, clientName string, overrideScopes []string) (*Token, error) {
 	client, err := s.repo.Get(ctx, clientName)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get client: %w", err)
 	}
 
-	token, err := s.prov.GetToken(ctx, *client)
+	token, err := s.prov.GetToken(ctx, *client, overrideScopes)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get token: %w", err)
 	}

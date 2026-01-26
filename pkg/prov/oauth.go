@@ -28,14 +28,20 @@ func NewOAuthProvider() *OAuthProvider {
 }
 
 // GetToken obtains an access token using client credentials flow
-func (p *OAuthProvider) GetToken(ctx context.Context, client core.Client) (*core.Token, error) {
+func (p *OAuthProvider) GetToken(ctx context.Context, client core.Client, overrideScopes []string) (*core.Token, error) {
 	data := url.Values{}
 	data.Set("grant_type", "client_credentials")
 	data.Set("client_id", client.ClientID)
 	data.Set("client_secret", client.ClientSecret)
 
-	if len(client.Scopes) > 0 {
-		data.Set("scope", strings.Join(client.Scopes, " "))
+	// Use override scopes if provided, otherwise use client's default scopes
+	scopes := overrideScopes
+	if len(scopes) == 0 {
+		scopes = client.Scopes
+	}
+
+	if len(scopes) > 0 {
+		data.Set("scope", strings.Join(scopes, " "))
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, client.TokenURL, strings.NewReader(data.Encode()))
